@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dash0 vs Datadog — Field Comparison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0d0e12;
+    --bg-elev: #15171f;
+    --bg-card: #1a1c25;
+    --border: #262934;
+    --border-soft: #1f222c;
+    --text: #ece9e1;
+    --text-soft: #a8a59c;
+    --text-muted: #6b6c75;
+    --dash0: #a3e635;       /* lime — fresh, open-source-y */
+    --dash0-deep: #65a30d;
+    --datadog: #8b6cf0;     /* muted purple, nodding to DD brand */
+    --datadog-deep: #5b48a6;
+    --amber: #f4b942;
+    --rose: #f4768e;
+    --display: "Fraunces", Georgia, serif;
+    --body: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(163, 230, 53, 0.06), transparent 35%),
+      radial-gradient(circle at 88% 92%, rgba(139, 108, 240, 0.05), transparent 40%);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 64px 32px 96px; }
+
+  /* ───── tagline + hero ───── */
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 24px;
+    height: 1px;
+    background: var(--text-muted);
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(40px, 6vw, 72px);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    margin: 18px 0 24px;
+    font-variation-settings: "opsz" 144;
+  }
+  h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--dash0);
+  }
+  .lede {
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(18px, 2vw, 22px);
+    color: var(--text-soft);
+    max-width: 640px;
+    line-height: 1.45;
+  }
+
+  /* ───── section scaffolding ───── */
+  section { margin-top: 88px; }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dash0);
+    letter-spacing: 0.1em;
+  }
+  h2 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(26px, 3.2vw, 36px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  h2 em { font-style: italic; font-weight: 400; }
+  .section-sub {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ───── philosophy split ───── */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .split > div {
+    background: var(--bg-card);
+    padding: 36px 32px;
+  }
+  .split .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .split .dd .label { color: var(--datadog); }
+  .split .d0 .label { color: var(--dash0); }
+  .split h3 {
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+  .split h3 em { font-style: italic; font-weight: 400; color: var(--text-soft); }
+  .split p {
+    color: var(--text-soft);
+    font-size: 15px;
+  }
+
+  /* ───── capability cards ───── */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--border-soft);
+    border: 1px solid var(--border-soft);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .card {
+    background: var(--bg-card);
+    padding: 28px;
+    position: relative;
+    transition: background 0.15s ease;
+  }
+  .card:hover { background: #1d1f29; }
+  .card .tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--dash0);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .card .tag::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: var(--dash0);
+    border-radius: 50%;
+  }
+  .card h4 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    margin-bottom: 10px;
+  }
+  .card p {
+    font-size: 14.5px;
+    color: var(--text-soft);
+    line-height: 1.55;
+  }
+  .card .dd-says {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+  .card .dd-says strong {
+    color: var(--datadog);
+    font-weight: 500;
+  }
+
+  /* ───── will do (principles) ───── */
+  .principles {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .principle {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 24px;
+    padding: 28px 32px;
+    border-bottom: 1px solid var(--border-soft);
+    align-items: start;
+  }
+  .principle:last-child { border-bottom: none; }
+  .principle .num {
+    font-family: var(--display);
+    font-size: 38px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--dash0);
+    line-height: 1;
+    font-variation-settings: "opsz" 144;
+  }
+  .principle h4 {
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+  .principle p {
+    color: var(--text-soft);
+    font-size: 15px;
+    max-width: 720px;
+  }
+  .principle .vs {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .principle .vs strong { color: var(--datadog); font-weight: 500; }
+
+  /* ───── pain section ───── */
+  .pain-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+  .pain {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--rose);
+    padding: 28px 28px 24px;
+    position: relative;
+  }
+  .pain-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--rose);
+    letter-spacing: 0.18em;
+    margin-bottom: 14px;
+  }
+  .pain h4 {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+  .pain .scenario {
+    font-size: 14.5px;
+    color: var(--text-soft);
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+  .pain .pain-cost {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.65;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+    letter-spacing: 0.01em;
+  }
+  .pain .pain-cost strong {
+    color: var(--rose);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: 10.5px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* ───── matrix ───── */
+  .matrix {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    font-size: 14.5px;
+  }
+  .matrix-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .matrix-row:last-child { border-bottom: none; }
+  .matrix-row > div { padding: 18px 22px; }
+  .matrix-row .label {
+    font-weight: 600;
+    color: var(--text);
+    background: var(--bg-elev);
+    font-family: var(--display);
+    font-size: 16px;
+    letter-spacing: -0.005em;
+  }
+  .matrix-row .d0 { background: rgba(163, 230, 53, 0.04); border-left: 1px solid var(--border-soft); color: var(--text-soft); }
+  .matrix-row .dd { background: rgba(139, 108, 240, 0.04); border-left: 1px solid var(--border-soft); color: var(--text-soft); }
+  .matrix-head .label { background: transparent; border: none; }
+  .matrix-head .d0, .matrix-head .dd {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--text-muted);
+  }
+  .matrix-head .d0 { color: var(--dash0); }
+  .matrix-head .dd { color: var(--datadog); }
+
+  /* ───── verdict ───── */
+  .verdict {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .verdict-card {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 32px;
+    background: var(--bg-card);
+  }
+  .verdict-card.d0 { border-color: rgba(163, 230, 53, 0.3); }
+  .verdict-card.dd { border-color: rgba(139, 108, 240, 0.25); }
+  .verdict-card .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .verdict-card.d0 .tag { color: var(--dash0); }
+  .verdict-card.dd .tag { color: var(--datadog); }
+  .verdict-card h3 {
+    font-family: var(--display);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin-bottom: 18px;
+  }
+  .verdict-card h3 em { font-style: italic; font-weight: 400; }
+  .verdict-card ul {
+    list-style: none;
+  }
+  .verdict-card li {
+    padding: 10px 0 10px 22px;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--text-soft);
+    font-size: 14.5px;
+    position: relative;
+  }
+  .verdict-card li:last-child { border-bottom: none; }
+  .verdict-card li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    font-family: var(--mono);
+  }
+  .verdict-card.d0 li::before { color: var(--dash0); }
+  .verdict-card.dd li::before { color: var(--datadog); }
+
+  /* ───── footer note ───── */
+  .footnote {
+    margin-top: 80px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    line-height: 1.7;
+  }
+  .footnote strong { color: var(--text-soft); font-weight: 500; }
+
+  /* ───── responsive ───── */
+  @media (max-width: 760px) {
+    .wrap { padding: 40px 20px 64px; }
+    .split, .cards, .verdict, .pain-grid { grid-template-columns: 1fr; }
+    .matrix-row { grid-template-columns: 1fr; }
+    .matrix-row > div { border-left: none !important; border-bottom: 1px solid var(--border-soft); }
+    .matrix-row > div:last-child { border-bottom: none; }
+    .matrix-head .label { display: none; }
+    .principle { grid-template-columns: 1fr; gap: 8px; }
+    .principle .num { font-size: 32px; }
+    section { margin-top: 64px; }
+    .section-head { flex-wrap: wrap; }
+    .section-sub { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header>
+    <span class="eyebrow">Field Comparison · April 2026</span>
+    <h1>Dash0 vs Datadog —<br/>what one <em>can</em> do<br/>that the other can't.</h1>
+    <p class="lede">Datadog is the cathedral. Dash0 is the workshop. Both will get you observability — but they make very different bets about how observability data should live, move, and be paid for.</p>
+  </header>
+
+  <!-- 1. PHILOSOPHY SPLIT -->
+  <section>
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <h2>The bet each one is making</h2>
+      <span class="section-sub">Philosophy</span>
+    </div>
+    <div class="split">
+      <div class="dd">
+        <div class="label">◆ Datadog</div>
+        <h3>"Send us everything. <em>We'll handle it.</em>"</h3>
+        <p>A SaaS supermarket: 900+ integrations, security, SIEM, RUM, mobile, network, AIOps. Proprietary agent at the center. Your telemetry gets converted into Datadog's internal format the moment it arrives. Convenience is the product; lock-in is the price.</p>
+      </div>
+      <div class="d0">
+        <div class="label">◆ Dash0</div>
+        <h3>"Keep your data <em>standardized</em>. We just make it useful."</h3>
+        <p>OpenTelemetry-native from line one. No proprietary agent, no translation layer. Built on OTel + PromQL + Perses — the same open standards you'd use anywhere else. The product is the workflow on top, not the cage around your data.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. WHAT DASH0 CAN DO -->
+  <section>
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <h2>What Dash0 <em>can</em> do that Datadog can't</h2>
+      <span class="section-sub">Capabilities</span>
+    </div>
+    <div class="cards">
+
+      <div class="card">
+        <div class="tag">Native OTel ingestion</div>
+        <h4>Accept OpenTelemetry as-is, end to end</h4>
+        <p>OTLP in, OTel semantic conventions preserved through every signal. No agent installation needed, no data conversion, no "compatibility mode."</p>
+        <div class="dd-says"><strong>Datadog:</strong> Some proprietary products — App &amp; API Protection, Continuous Profiler, Ingestion Rules — explicitly do not work with OTel SDK data.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag">PromQL across signals</div>
+        <h4>One open query language for traces, logs, and metrics</h4>
+        <p>Query everything in PromQL. Import existing Prometheus alerts wholesale. Use 400+ pre-built alert templates from open-source knowledge bases.</p>
+        <div class="dd-says"><strong>Datadog:</strong> Proprietary query language per signal type. Prometheus alerts must be rewritten.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag">Portable dashboards</div>
+        <h4>Perses-compatible dashboards</h4>
+        <p>Built on Perses, the open dashboard standard. Export to YAML, version-control them, move them to another Perses-compatible platform without rewriting.</p>
+        <div class="dd-says"><strong>Datadog:</strong> Dashboards are proprietary JSON tied to Datadog's platform.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag">Auto log patterns</div>
+        <h4>Log AI detects patterns automatically</h4>
+        <p>Unstructured logs get severity levels and pattern groupings inferred without configuration. No regex authoring, no maintenance of brittle parse rules.</p>
+        <div class="dd-says"><strong>Datadog:</strong> Log patterns require manually authored regex pipelines.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag">Per-signal pricing</div>
+        <h4>Bill by data points, not bytes or hosts</h4>
+        <p>Pricing is per million log records, spans, and metric data points. No per-host fee, no per-user fee, no cardinality penalty, no indexed-vs-archived two-tier game.</p>
+        <div class="dd-says"><strong>Datadog:</strong> Per-host + per-GB ingest + indexed spans + per-user + add-on modules. Bill shock is the most cited Datadog complaint.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag">Resource-as-Context</div>
+        <h4>Resources at the center of the model</h4>
+        <p>Services, pods, containers, hosts, AWS zones are first-class entities. Logs, traces, and metrics hang off the resource graph using OTel semantic conventions — one click to pivot between signals in context.</p>
+        <div class="dd-says"><strong>Datadog:</strong> Unified tagging system, but tags are proprietary and must be configured manually.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag">Observability as code</div>
+        <h4>Manage everything in your editor</h4>
+        <p>Dashboards, rules, configs all editable as YAML/Terraform. Drop into your IaC pipeline and ship through your normal release process. Official Terraform provider.</p>
+        <div class="dd-says"><strong>Datadog:</strong> Has a Terraform provider, but the source-of-truth is the UI. Drift is a constant battle.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag">Transparent agentic AI</div>
+        <h4>Agent0 shows its work</h4>
+        <p>Agent0 is a guild of specialized AI agents (troubleshooting, building, learning) built on an MCP server. You see every tool the agent calls and every result it operated on. Explainable by design.</p>
+        <div class="dd-says"><strong>Datadog:</strong> Watchdog and Bits AI are largely black-box. Users complain about false positives without traceable reasoning.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag">Keyboard-first UI</div>
+        <h4>Navigate the entire platform without a mouse</h4>
+        <p>Filter, explore, drill down, jump signals — all keyboard. Designed for engineers who spend their day in the terminal and don't want to context-switch into a sluggish enterprise UI.</p>
+        <div class="dd-says"><strong>Datadog:</strong> Mouse-driven enterprise UI with a steep learning curve and specialized terminology.</div>
+      </div>
+
+      <div class="card">
+        <div class="tag">Compare-tool ready</div>
+        <h4>Send the same telemetry to multiple destinations</h4>
+        <p>OTel Collectors can fan-out the same data to Dash0 and another vendor simultaneously. Run apples-to-apples comparisons before you commit. Migrate at your own pace.</p>
+        <div class="dd-says"><strong>Datadog:</strong> The proprietary agent + format make true side-by-side comparison painful and re-instrumentation likely.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 3. WHAT DASH0 WILL DO -->
+  <section>
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <h2>What Dash0 <em>will</em> do that Datadog won't</h2>
+      <span class="section-sub">Direction &amp; principles</span>
+    </div>
+    <div class="principles">
+
+      <div class="principle">
+        <div class="num">i.</div>
+        <div>
+          <h4>Let you leave with your data</h4>
+          <p>Because the platform is built on open standards, the dashboards, alerts, queries, and instrumentation you build inside Dash0 are portable to anything else that speaks OTel + PromQL + Perses. Migration is not a ransom.</p>
+          <div class="vs"><strong>Datadog won't:</strong> Their architecture assumes you're staying. Leaving means re-instrumenting services and rewriting dashboards.</div>
+        </div>
+      </div>
+
+      <div class="principle">
+        <div class="num">ii.</div>
+        <div>
+          <h4>Tell you what you're paying for, in real time</h4>
+          <p>OTel semantic conventions let Dash0 attribute cost down to the service, application, or developer creating the data. You can answer "who is generating this bill?" without a finance project.</p>
+          <div class="vs"><strong>Datadog won't:</strong> Pricing is a web of per-host + per-GB + indexed + add-on fees. A single misconfiguration can blow a monthly budget in minutes, and tracing the source is hard.</div>
+        </div>
+      </div>
+
+      <div class="principle">
+        <div class="num">iii.</div>
+        <div>
+          <h4>Refuse to build a proprietary agent</h4>
+          <p>The whole company exists because OTel deserves a great backend. There is no roadmap toward proprietary instrumentation. The OTel Collector is the agent. Forever.</p>
+          <div class="vs"><strong>Datadog won't:</strong> The Datadog Agent is the strategic moat. OTel is supported as input, but the most differentiated features are reserved for proprietary instrumentation.</div>
+        </div>
+      </div>
+
+      <div class="principle">
+        <div class="num">iv.</div>
+        <div>
+          <h4>Make AI agents that are inspectable</h4>
+          <p>Agent0 is a deliberate bet on transparency: each agent has a narrow specialty, exposes the tools it calls, and shows the data it operated on. You can audit every step. Users can even build new agent capabilities the team didn't anticipate.</p>
+          <div class="vs"><strong>Datadog won't:</strong> Bits AI and Watchdog are pitched as magic. When they're wrong (and AIOps tools often are), there's no introspection layer.</div>
+        </div>
+      </div>
+
+      <div class="principle">
+        <div class="num">v.</div>
+        <div>
+          <h4>Stay narrow on purpose</h4>
+          <p>Dash0 is observability. It will not become a SIEM, a cloud cost manager, a network analyzer, or an API marketplace. The focus is depth and developer UX in metrics, logs, traces, RUM, and synthetics — and that's it.</p>
+          <div class="vs"><strong>Datadog won't:</strong> The strategy is to be the single console for every operational concern. Breadth is the value proposition; bloat is the side effect.</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 4. MATRIX -->
+  <section>
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <h2>Side-by-side, by dimension</h2>
+      <span class="section-sub">Quick scan</span>
+    </div>
+    <div class="matrix">
+
+      <div class="matrix-row matrix-head">
+        <div class="label"></div>
+        <div class="d0">◆ Dash0</div>
+        <div class="dd">◆ Datadog</div>
+      </div>
+
+      <div class="matrix-row">
+        <div class="label">Data model</div>
+        <div class="d0">OpenTelemetry-native, OTel semantics preserved</div>
+        <div class="dd">Proprietary internal format; OTel converted on ingest</div>
+      </div>
+
+      <div class="matrix-row">
+        <div class="label">Agent</div>
+        <div class="d0">OTel Collector (open-source)</div>
+        <div class="dd">Datadog Agent (proprietary, strategic)</div>
+      </div>
+
+      <div class="matrix-row">
+        <div class="label">Query language</div>
+        <div class="d0">PromQL across logs, traces, metrics</div>
+        <div class="dd">Proprietary query language per signal</div>
+      </div>
+
+      <div class="matrix-row">
+        <div class="label">Dashboards</div>
+        <div class="d0">Perses (open standard, portable YAML)</div>
+        <div class="dd">Proprietary, locked to Datadog</div>
+      </div>
+
+      <div class="matrix-row">
+        <div class="label">Pricing unit</div>
+        <div class="d0">Per million signals (logs, spans, data points)</div>
+        <div class="dd">Per-host + per-GB + per-user + indexed spans + modules</div>
+      </div>
+
+      <div class="matrix-row">
+        <div class="label">Cardinality penalty</div>
+        <div class="d0">None — high-cardinality is first-class</div>
+        <div class="dd">High cardinality drives cost and must be carefully managed</div>
+      </div>
+
+      <div class="matrix-row">
+        <div class="label">Log indexing</div>
+        <div class="d0">All logs searchable on ingest</div>
+        <div class="dd">Two-tier indexed/archived; you choose what's searchable</div>
+      </div>
+
+      <div class="matrix-row">
+        <div class="label">Integration breadth</div>
+        <div class="d0">Focused on OTel + Prometheus ecosystem</div>
+        <div class="dd">900+ proprietary integrations</div>
+      </div>
+
+      <div class="matrix-row">
+        <div class="label">Adjacent products</div>
+        <div class="d0">Observability only</div>
+        <div class="dd">Security, SIEM, RUM, mobile, network, cloud cost, IoT</div>
+      </div>
+
+      <div class="matrix-row">
+        <div class="label">AI</div>
+        <div class="d0">Agent0 — inspectable agentic AI on MCP</div>
+        <div class="dd">Watchdog + Bits AI — black-box AIOps</div>
+      </div>
+
+      <div class="matrix-row">
+        <div class="label">Migration cost off-platform</div>
+        <div class="d0">Low — telemetry is already standardized</div>
+        <div class="dd">High — re-instrumentation likely</div>
+      </div>
+
+      <div class="matrix-row">
+        <div class="label">Maturity</div>
+        <div class="d0">Public launch Nov 2024; rapidly evolving</div>
+        <div class="dd">Decade-plus, battle-tested at enterprise scale</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 5. PAIN -->
+  <section>
+    <div class="section-head">
+      <span class="section-num">05</span>
+      <h2>The <em>pain</em> of running on Datadog</h2>
+      <span class="section-sub">What customers actually feel</span>
+    </div>
+    <div class="pain-grid">
+
+      <div class="pain">
+        <div class="pain-num">PAIN 01</div>
+        <h4>The invoice you can't predict</h4>
+        <p class="scenario">A junior engineer adds a high-cardinality tag to a busy span on Friday. By Wednesday, the monthly Datadog spend has tripled. You spend a week tracing which service caused it. Procurement asks for a justification you can't give.</p>
+        <div class="pain-cost"><strong>What it costs you</strong>Budget anxiety every month. Loss of finance's trust in engineering forecasts. A quarterly cost-control fire drill that pulls senior engineers off real work.</div>
+      </div>
+
+      <div class="pain">
+        <div class="pain-num">PAIN 02</div>
+        <h4>The cardinality prison</h4>
+        <p class="scenario">You'd love to tag traces with request_id, customer_id, build_sha — the exact dimensions you need to debug. You don't, because cardinality drives your bill. So you ship without the visibility that would actually help, and pay extra to be partially blind.</p>
+        <div class="pain-cost"><strong>What it costs you</strong>You're paying premium prices for an observability tool that punishes you for observing. The signals you need most are the ones you can't afford to capture.</div>
+      </div>
+
+      <div class="pain">
+        <div class="pain-num">PAIN 03</div>
+        <h4>Indexed or blind</h4>
+        <p class="scenario">3am incident. You go to search a log line and discover it's in archive, not index. Thirty minutes of retrieval lag while customer impact compounds. The "which logs deserve indexing?" debate has become a recurring agenda item that nobody enjoys.</p>
+        <div class="pain-cost"><strong>What it costs you</strong>Slower MTTR by design. Decisions made six weeks ago determine whether tonight's incident is fast or excruciating. You're triaging visibility before you even know what you'll need.</div>
+      </div>
+
+      <div class="pain">
+        <div class="pain-num">PAIN 04</div>
+        <h4>Your OTel adoption, half-rewarded</h4>
+        <p class="scenario">You adopt OpenTelemetry — the modern, vendor-neutral standard your CTO endorsed. Then you read the docs: Datadog's App &amp; API Protection, Continuous Profiler, and Ingestion Rules don't accept OTel SDK data. To get the full Datadog product, you'd need to instrument with their proprietary agent anyway.</p>
+        <div class="pain-cost"><strong>What it costs you</strong>The strategic clarity OTel was supposed to give you is gone. You're paying for the open standard and the proprietary one at the same time — and the lock-in you tried to escape is still there.</div>
+      </div>
+
+      <div class="pain">
+        <div class="pain-num">PAIN 05</div>
+        <h4>The migration cliff</h4>
+        <p class="scenario">You evaluate alternatives. The savings would be material — sometimes 50% or more. But leaving means re-instrumenting every service, rewriting every dashboard, retraining every engineer who learned Datadog's query language. The CFO sees the migration cost and tells you to stay put.</p>
+        <div class="pain-cost"><strong>What it costs you</strong>The sunk-cost trap. Each year of Datadog tenure makes leaving harder, not easier. You stop being a customer with leverage and start being a hostage with a renewal cycle.</div>
+      </div>
+
+      <div class="pain">
+        <div class="pain-num">PAIN 06</div>
+        <h4>AI alerts you can't defend</h4>
+        <p class="scenario">Watchdog flags an anomaly. You investigate — false positive. Your VP asks "why did it alert?" There's no inspectable answer; the model is a black box. After the third or fourth false alarm, your team starts ignoring Watchdog. You're paying for an AIOps feature you've trained yourself to mute.</p>
+        <div class="pain-cost"><strong>What it costs you</strong>Trust collapse. The premium feature on your invoice becomes the one your team silences. You can't escalate signals you can't explain.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 6. VERDICT -->
+  <section>
+    <div class="section-head">
+      <span class="section-num">06</span>
+      <h2>So <em>which</em>?</h2>
+      <span class="section-sub">Decision frame</span>
+    </div>
+    <div class="verdict">
+
+      <div class="verdict-card d0">
+        <div class="tag">Choose Dash0 if</div>
+        <h3>You're a cloud-native team that <em>has already bet</em> on OpenTelemetry.</h3>
+        <ul>
+          <li>You're on Kubernetes, microservices, or serverless and OTel is your instrumentation standard</li>
+          <li>Bill predictability matters more than feature breadth</li>
+          <li>You want telemetry portability — no re-instrumentation if you change vendors</li>
+          <li>You want PromQL and Perses, not yet another DSL</li>
+          <li>You want AI you can audit, not magic you have to trust</li>
+          <li>You don't need SIEM, network monitoring, or cloud-cost modules in the same console</li>
+          <li>Developer UX and keyboard-driven workflows are non-negotiable</li>
+        </ul>
+      </div>
+
+      <div class="verdict-card dd">
+        <div class="tag">Stick with Datadog if</div>
+        <h3>You want <em>one console</em> to swallow every operational concern.</h3>
+        <ul>
+          <li>You need 900+ integrations and the breadth is genuinely worth the bill</li>
+          <li>Security, SIEM, network, RUM, and cloud cost belong in the same UI as APM</li>
+          <li>You don't have OTel or Prometheus expertise on the team</li>
+          <li>You're already deeply invested and migration cost outweighs the savings</li>
+          <li>You need a battle-tested platform with enterprise support and compliance maturity</li>
+          <li>Procurement prefers a single vendor for everything operational</li>
+          <li>Predictable pricing isn't a board-level concern</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <div class="footnote">
+    <strong>Bottom line.</strong> Dash0's pitch isn't "we're cheaper" — even Mirko Novakovic, the founder, says companies should still expect observability to run 10–20% of cloud spend. The pitch is <em>transparency</em>: standardized data you own, predictable pricing you can trace to a service, and an AI layer that explains itself. Datadog's pitch is breadth and convenience — and for the right buyer, that's still the right answer. The question isn't which is "better." It's which bet matches your team.
+  </div>
+
+</div>
+</body>
+</html>
